@@ -1,0 +1,177 @@
+/* ============================================================================
+   KAVAL AI — Design tokens
+   ----------------------------------------------------------------------------
+   Every colour, elevation and type value in the application resolves through
+   this file. Components never hard-code a hex value; they consume either a
+   Tailwind utility generated in index.css (`bg-surface`, `text-secondary`) or
+   one of these custom properties directly inside CSS.
+
+   The brand palette is fixed by the KAVAL AI specification:
+     Background #080D17 · Primary Navy #081C40 · Sidebar #091426
+     Card Surface #101C30 · Elevated Surface #15243B · Border #24344D
+     Metallic Gold #D4AF37 · Cyber Cyan #00CFE8 · Crimson #A50021
+     Primary Text #F8FAFC · Secondary Text #94A3B8
+
+   Light mode is a derived counterpart, not an inversion: surfaces stay cool and
+   paper-like, gold and cyan are darkened to the nearest values that still clear
+   WCAG AA at their usage sizes, and the navy family is reused for ink.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. Semantic tokens — light (default) and dark (`.dark` on <html>)
+   ------------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand constants — identical in both themes, used for fills and marks. */
+  --brand-navy: #081c40;
+  --brand-gold: #d4af37;
+  --brand-cyan: #00cfe8;
+  --brand-crimson: #a50021;
+  --brand-ink: #080d17;
+
+  /* Surfaces */
+  --bg-page: #f4f6fb;
+  --bg-sidebar: #ffffff;
+  --bg-topbar: #ffffff;
+  --surface-card: #ffffff;
+  --surface-elevated: #f7f9fc;
+  --surface-inset: #edf2f9;
+  --surface-hover: #eef3fa;
+  --surface-active: #e4ecf7;
+
+  /* Lines */
+  --line: #dce3ed;
+  --line-strong: #bfcbda;
+
+  /* Ink */
+  --text-primary: #0a1626;
+  --text-secondary: #55637a;
+  --text-dim: #7c8aa0;
+  --text-inverse: #f8fafc;
+
+  /* Functional colour — light-tuned for AA contrast on white */
+  --accent: #07849c;
+  --accent-hover: #066b80;
+  --accent-wash: rgba(0, 207, 232, 0.14);
+  --accent-line: rgba(0, 207, 232, 0.38);
+
+  --gold: #8a6a17;
+  --gold-strong: #b18c22;
+  --gold-wash: rgba(212, 175, 55, 0.16);
+  --gold-line: rgba(212, 175, 55, 0.5);
+
+  --success: #0f7b47;
+  --success-wash: rgba(16, 185, 129, 0.14);
+  --warning: #b45309;
+  --warning-wash: rgba(245, 158, 11, 0.16);
+  --danger: #a50021;
+  --danger-text: #8b0019;
+  --danger-wash: rgba(165, 0, 33, 0.1);
+  --danger-line: rgba(165, 0, 33, 0.34);
+  --info: #1d4ed8;
+  --info-wash: rgba(29, 78, 216, 0.1);
+
+  /* Elevation — light surfaces lift with soft navy-tinted shadow */
+  --shadow-card: 0 1px 2px rgba(10, 22, 38, 0.06), 0 10px 28px -20px rgba(10, 22, 38, 0.35);
+  --shadow-raised: 0 2px 4px rgba(10, 22, 38, 0.08), 0 18px 42px -24px rgba(10, 22, 38, 0.42);
+  --shadow-float: 0 24px 64px -24px rgba(8, 13, 23, 0.35);
+
+  /* Brand gradients */
+  --gradient-gold: linear-gradient(180deg, #e8c24e 0%, #b8912c 100%);
+  --gradient-sidebar: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+  --gradient-emblem: radial-gradient(circle at 50% 42%, rgba(0, 207, 232, 0.16), transparent 62%);
+  --gradient-scrim: linear-gradient(180deg, rgba(8, 13, 23, 0.55) 0%, rgba(8, 13, 23, 0.72) 55%, rgba(8, 28, 64, 0.9) 100%);
+
+  /* Focus ring */
+  --ring: 0 0 0 2px var(--bg-page), 0 0 0 4px var(--accent);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-page: #080d17;
+  --bg-sidebar: #091426;
+  --bg-topbar: #0b1830;
+  --surface-card: #101c30;
+  --surface-elevated: #15243b;
+  --surface-inset: #0b1626;
+  --surface-hover: #17283f;
+  --surface-active: #1c3050;
+
+  /* Lines */
+  --line: #24344d;
+  --line-strong: #334766;
+
+  /* Ink */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-dim: #64748b;
+  --text-inverse: #081c40;
+
+  /* Functional colour — dark-tuned */
+  --accent: #00cfe8;
+  --accent-hover: #3adcf0;
+  --accent-wash: rgba(0, 207, 232, 0.13);
+  --accent-line: rgba(0, 207, 232, 0.4);
+
+  --gold: #d4af37;
+  --gold-strong: #e8c24e;
+  --gold-wash: rgba(212, 175, 55, 0.14);
+  --gold-line: rgba(212, 175, 55, 0.45);
+
+  --success: #34d399;
+  --success-wash: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-wash: rgba(251, 191, 36, 0.15);
+  --danger: #a50021;
+  --danger-text: #ff8093;
+  --danger-wash: rgba(165, 0, 33, 0.2);
+  --danger-line: rgba(255, 128, 147, 0.34);
+  --info: #7aa2ff;
+  --info-wash: rgba(122, 162, 255, 0.14);
+
+  /* Elevation — dark surfaces separate with hairlines and deep shadow */
+  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.03), 0 12px 32px -22px rgba(0, 0, 0, 0.9);
+  --shadow-raised: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 20px 48px -26px rgba(0, 0, 0, 0.95);
+  --shadow-float: 0 32px 80px -28px rgba(0, 0, 0, 0.9);
+
+  --gradient-gold: linear-gradient(180deg, #e8c24e 0%, #c39f2f 100%);
+  --gradient-sidebar: linear-gradient(180deg, #091426 0%, #081020 100%);
+  --gradient-emblem: radial-gradient(circle at 50% 42%, rgba(0, 207, 232, 0.22), transparent 64%);
+  --gradient-scrim: linear-gradient(180deg, rgba(8, 13, 23, 0.45) 0%, rgba(8, 13, 23, 0.68) 52%, rgba(8, 28, 64, 0.92) 100%);
+}
+
+/* ---------------------------------------------------------------------------
+   2. Legacy aliases
+   The pages written before the redesign read a smaller set of variable names.
+   Aliasing them keeps every screen rendering correctly while it is migrated,
+   instead of collapsing to unstyled black-on-black mid-refactor.
+   ------------------------------------------------------------------------ */
+
+:root,
+.dark {
+  --bg-card: var(--surface-card);
+  --bg-header: var(--bg-topbar);
+  --border-color: var(--line);
+  --text-muted: var(--text-secondary);
+  --accent-teal: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   3. Motion + layout constants
+   ------------------------------------------------------------------------ */
+
+:root {
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --sidebar-width: 264px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 60px;
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAVAL AI Notification Test</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:#f8f5f5;
+ display:grid;
+ place-items:center;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+.card{
+ width:100%;
+ max-width:420px;
+ background:white;
+ padding:28px;
+ border-radius:20px;
+ border-top:5px solid #750c30;
+ text-align:center;
+ box-shadow:0 12px 40px #45071920;
+}
+img{width:110px;height:110px;object-fit:contain}
+h1{color:#650123;letter-spacing:4px}
+h3{color:#650123}
+p{color:#665b60;line-height:1.6}
+button{
+ background:#750c30;
+ color:white;
+ border:none;
+ border-radius:12px;
+ padding:16px;
+ font-size:16px;
+ font-weight:bold;
+ width:100%;
+ cursor:pointer;
+}
+#status{
+ background:#fff6e3;
+ padding:15px;
+ margin-top:20px;
+ border-radius:10px;
+ overflow-wrap:anywhere;
+}
+a{display:block;margin-top:20px;color:#750c30}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<img src="/brand/kaval-logo.png" alt="KAVAL AI">
+
+<h1>KAVAL AI</h1>
+
+<h3>Mobile Notification Test</h3>
+
+<p>Enable notifications to receive intelligence alerts.</p>
+
+<button id="test">Enable Notifications</button>
+
+<div id="status">Notification test page loaded successfully.</div>
+
+<a href="/">Return to Dashboard</a>
+
+<noscript>JavaScript must be enabled.</noscript>
+
+</div>
+
+<script>
+const box = document.getElementById('status');
+
+document.getElementById('test').addEventListener('click', async () => {
+
+ try {
+
+    if(!window.isSecureContext){
+        throw Error('Secure connection required.');
+    }
+
+    if(!('Notification' in window)){
+        throw Error('Notifications unsupported.');
+    }
+
+    if(!('serviceWorker' in navigator)){
+        throw Error('Service worker unsupported.');
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if(permission !== 'granted'){
+        throw Error('Allow notifications in Chrome site settings.');
+    }
+
+    box.textContent = 'Preparing notification...';
+
+    await navigator.serviceWorker.register('/kaval-sw.js');
+
+    const registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_,reject) =>
+            setTimeout(() => reject(Error('Service worker timeout')),15000)
+        )
+    ]);
+
+    await registration.showNotification('KAVAL AI',{
+        body:'Test successful. Mobile notifications are enabled.',
+        icon:'/kaval-192.png',
+        tag:'kaval-test'
+    });
+
+    box.style.background='#dcfce7';
+    box.style.color='#166534';
+    box.textContent='Notification requested. Check your notification panel.';
+
+ } catch(error){
+
+    box.style.background='#fee2e2';
+    box.style.color='#991b1b';
+    box.textContent=error.message;
+
+ }
+
+});
+</script>
+
+</body>
+</html>

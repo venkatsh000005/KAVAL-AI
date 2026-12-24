@@ -1,0 +1,22 @@
+{
+  "name": "KAVAL AI",
+  "short_name": "KAVAL AI",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#650123",
+  "background_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/kaval-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/kaval-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "description": "Cybercrime Intelligence and Investigation Platform"
+}

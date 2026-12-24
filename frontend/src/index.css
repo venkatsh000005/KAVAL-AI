@@ -1,0 +1,906 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+/* Class-based dark mode. The shell toggles `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Theme bridge: expose the tokens as Tailwind utilities.
+
+   Static scales live in `@theme`. Anything that changes between light and dark
+   goes through `@theme inline` so the generated utility emits `var(--…)` and
+   follows the `.dark` overrides at runtime rather than freezing a value at
+   build time.
+   ------------------------------------------------------------------------ */
+
+@theme {
+  --font-display: "Space Grotesk", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-tamil: "Noto Sans Tamil", "Inter", sans-serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  /* Surfaces */
+  --color-page: var(--bg-page);
+  --color-sidebar: var(--bg-sidebar);
+  --color-topbar: var(--bg-topbar);
+  --color-surface: var(--surface-card);
+  --color-elevated: var(--surface-elevated);
+  --color-inset: var(--surface-inset);
+  --color-hover: var(--surface-hover);
+  --color-selected: var(--surface-active);
+
+  /* Lines */
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  /* Ink */
+  --color-ink: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-dim: var(--text-dim);
+  --color-inverse: var(--text-inverse);
+
+  /* Functional */
+  --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-gold-wash: var(--gold-wash);
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-wash: var(--danger-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
+
+  /* Elevation */
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------ */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  /* Tamil needs the dedicated family and slightly looser leading: Noto Sans
+     Tamil sits taller on the baseline than Inter and clips descenders at
+     the body line-height. */
+  html[lang="ta"] body,
+  :lang(ta) {
+    font-family: var(--font-tamil);
+    line-height: 1.75;
+  }
+
+  html[lang="ta"] h1,
+  html[lang="ta"] h2,
+  html[lang="ta"] h3,
+  html[lang="ta"] h4 {
+    font-family: var(--font-tamil);
+    letter-spacing: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent-wash);
+    color: var(--text-primary);
+  }
+
+  /* Native video chrome must never appear on the login backdrop. */
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-enclosure,
+  video::-webkit-media-controls-panel,
+  video::-webkit-media-controls-play-button,
+  video::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+    opacity: 0 !important;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--line-strong);
+    background-clip: content-box;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------------ */
+
+/* Hairline that stays 1px on high-DPI Windows displays without the blur of a
+   fractional border. */
+@utility hairline-b {
+  box-shadow: inset 0 -1px 0 0 var(--line);
+}
+
+@utility hairline-t {
+  box-shadow: inset 0 1px 0 0 var(--line);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Vertical text used for the login route plate. */
+@utility vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* ---------------------------------------------------------------------------
+   Keyframes — referenced by the dialog, toast and route animations.
+   Durations stay inside the 150–300 ms band specified for the product so that
+   navigation on integrated Intel UHD graphics never feels like waiting.
+   ------------------------------------------------------------------------ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: var(--dash-length, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Reduced-motion escape hatch for the video backdrop and chart entry tests. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+}
+
+
+/* KAVAL login v1 */
+
+section:has(>div>form #login-username){
+ background:
+ radial-gradient(ellipse at top,#163866,transparent 70%),
+ repeating-linear-gradient(90deg,#51def009 0 1px,transparent 1px 44px),
+ repeating-linear-gradient(#51def009 0 1px,transparent 1px 44px),
+ #060e20;
+ padding:28px 16px;
+}
+
+section>div:has(>form #login-username){
+ max-width:450px;
+ padding:clamp(18px,3vw,36px);
+ border:1px solid #d4af375c;
+ border-radius:24px;
+ background:linear-gradient(145deg,#162c4bcc,#081429ee);
+ backdrop-filter:blur(18px);
+ box-shadow:0 24px 68px #0006,inset 0 1px #ffffff15;
+
+ &>div:first-child{
+   flex-direction:column-reverse;
+   gap:8px;
+   margin-bottom:14px;
+ }
+
+ &>div:first-child>div:last-child{
+   align-self:flex-end;
+ }
+
+ &>div:first-child span{
+   display:none;
+ }
+
+ & [role=group] button{
+   color:#bdd0e5;
+   padding:7px 12px;
+ }
+
+ & [role=group] [aria-pressed=true]{
+   background:#243c5a;
+   color:#ffda81;
+ }
+
+ & img{
+   filter:drop-shadow(0 0 14px #e5b94c55);
+ }
+
+ & h2{
+   font-size:27px;
+   text-align:center;
+   line-height:1.35;
+ }
+
+ &>p{
+   text-align:center;
+   color:#adbed6;
+   font-size:12px;
+ }
+
+ &>p:last-child{
+   font-size:10px;
+   color:#d7bc81;
+ }
+
+ & label{
+   font-size:13px;
+   color:#d5e4f5;
+ }
+
+ & input{
+   height:46px;
+   border-radius:10px;
+   background:#071224;
+   border-color:#344963;
+ }
+
+ & input::placeholder{
+   color:#91a4bf;
+ }
+
+ & input:focus{
+   border-color:#00cfe8;
+   box-shadow:0 0 0 3px #00cfe81a;
+ }
+
+ & button[type=submit]{
+   height:48px;
+   border-radius:11px;
+   background:linear-gradient(
+     110deg,#d3a13a,#ffe292,#d6a83e
+   );
+   color:#071224;
+ }
+
+ & button[type=submit]:enabled::after{
+   content:"\2192";
+   font-size:20px;
+ }
+
+ & button[type=submit]:enabled:hover{
+   filter:brightness(1.08);
+   box-shadow:0 6px 20px #e2b94d33;
+ }
+}
+
+@media(prefers-reduced-motion:no-preference){
+ section>div:has(>form #login-username){
+   animation:kavalIn .32s ease-out;
+ }
+}
+
+@keyframes kavalIn{
+ from{
+   opacity:0;
+   transform:translateY(10px);
+ }
+}
+
+
+
+/* KAVAL GRAPH PREMIUM FIX */
+
+.react-flow {
+ --xy-controls-button-background-color: var(--surface-elevated);
+ --xy-controls-button-background-color-hover: var(--surface-hover);
+ --xy-controls-button-color: var(--text-primary);
+ --xy-controls-button-color-hover: var(--accent);
+ --xy-controls-button-border-color: var(--surface-inset);
+
+ --xy-minimap-background-color: var(--surface-inset);
+ --xy-minimap-node-background-color: var(--accent);
+ --xy-minimap-mask-background-color: rgba(10,25,50,.45);
+
+ --xy-edge-label-background-color: var(--surface-elevated);
+ --xy-edge-label-color: var(--text-primary);
+ --xy-attribution-background-color: var(--surface-elevated);
+}
+
+.react-flow .react-flow__controls,
+.react-flow .react-flow__minimap {
+ border: 1px solid #38738b;
+ border-radius: 12px;
+ overflow: hidden;
+ box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+
+.react-flow .react-flow__controls-button {
+ transition: background-color .2s, color .2s;
+}
+
+.react-flow .react-flow__controls-button svg {
+ fill: currentColor;
+}
+
+.react-flow .react-flow__minimap-svg {
+ width: 144px;
+ height: 108px;
+}
+
+.react-flow .react-flow__minimap-node {
+ fill: var(--accent) !important;
+}
+
+.react-flow .react-flow__edge-textbg {
+ fill: var(--surface-elevated);
+ stroke: #38738b;
+ stroke-width: .7px;
+ rx: 5px;
+ ry: 5px;
+}
+
+.react-flow .react-flow__edge-text {
+ fill: var(--text-primary);
+ font-weight: 500;
+}
+
+.react-flow .react-flow__attribution a {
+ color: var(--text-primary);
+}
+
+
+
+/* Signed-in maroon edition */
+.kaval-wine{--kw-bar:#840832;--bg-page:#faf9f8;--bg-topbar:white;--bg-sidebar:#510c20;--surface-card:white;--surface-inset:#f5f2f2;--surface-elevated:#fcf9f8;--surface-hover:#faf0f2;--surface-active:#f6e3ea;--line:#e6dfe0;--line-strong:#d7c9cb;--text-primary:#241b20;--text-secondary:#564f54;--text-dim:#6c6066;--accent:#830931;--accent-hover:#65001e;--accent-wash:#faebef;--accent-line:#e9b9c9;--gold:#866009;--bg-card:var(--surface-card);--bg-header:var(--bg-topbar);--text-muted:var(--text-secondary);--border-color:var(--line);--accent-teal:var(--accent);--shadow-card:0 2px 6px #41152a06;color:var(--text-primary);background:var(--bg-page)}
+.dark .kaval-wine{--kw-bar:#ed7da2;--bg-page:#191419;--bg-topbar:#231c22;--surface-card:#261e25;--surface-inset:#1a1519;--surface-elevated:#332932;--surface-hover:#41303a;--surface-active:#522a3c;--line:#483641;--line-strong:#675660;--text-primary:#fff8fb;--text-secondary:#dcced5;--text-dim:#beaeb6;--accent:#ffabc5;--accent-hover:#ffd7e4;--accent-wash:#4d2435;--accent-line:#975369;--gold:#ffce69}
+.kaval-wine aside[aria-label="KAVAL AI navigation"]{--gradient-sidebar:linear-gradient(165deg,#5e1026,#450719);--text-primary:#fff;--text-secondary:#fff5f5;--text-dim:#f7d083;--surface-active:#862545;--surface-hover:#76203c;--gold:#ffd575;--line:#ffffff2b;--accent:#ffd575;color:white;background:var(--gradient-sidebar)}
+.kaval-wine aside nav button span{font-size:11px;font-weight:700;letter-spacing:.11em;color:#ffda86}
+.kaval-wine aside nav a{font-size:14px;padding-block:10px}
+.kaval-wine aside a[aria-current=page]{box-shadow:inset 4px 0 #ffd575;background:#852343;color:white}
+.kaval-wine aside img[alt="KAVAL AI emblem"]{height:42px;width:40px}
+.kaval-wine aside .font-display{font-size:19px}
+.kaval-wine aside nav>div{margin-bottom:12px}
+.kaval-wine main{padding:clamp(12px,1.6vw,26px);padding-bottom:86px!important}
+.kaval-wine main h1{font-size:clamp(24px,2.2vw,34px);letter-spacing:-.035em;font-weight:700}
+.kaval-wine main h2{font-size:17px;line-height:1.4;font-weight:650;letter-spacing:-.015em;white-space:normal}
+.kaval-wine main table th{background:var(--surface-inset);font-size:12px}
+.kaval-wine main table td{padding-block:13px}
+.kaval-wine button:is([class*="gradient-gold"],[class*="bg-[#00BFA6]"]){background:#81062e;color:white;box-shadow:none;border:1px solid #a03456}
+.kaval-wine button:is([class*="gradient-gold"],[class*="bg-[#00BFA6]"]):hover{background:#650123}
+.kaval-wine main [class*="text-[#00BFA6]"]{color:var(--accent)}
+.kw-dashboard>div:first-child>div:last-child{flex-wrap:wrap}
+.kw-stats,.kw-charts,.kw-more{display:grid;gap:14px;min-width:0}
+.kw-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kw-stats>button{border-radius:12px;border:1px solid var(--line);padding:16px;min-width:0}
+.kw-stats>button>div:first-child>span:first-child{font-weight:600;line-height:1.25;letter-spacing:0;text-transform:none;font-family:inherit;font-size:14px;color:var(--text-secondary)}
+.kw-stats>button>span.font-display{font-size:30px;color:var(--text-primary)}
+.kw-spark{width:34%;position:absolute;right:12px;bottom:33px}
+.kw-charts{grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr)}
+.kw-head,.kw-legend,.kw-row,.kw-switch,.kw-radar button{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kw-head,.kw-radar button{justify-content:space-between}
+.kw-switch,.kw-head select{background:var(--surface-card);font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:8px;color:var(--accent);padding:6px 9px;cursor:pointer}
+.kw-legend,.kw-dashboard small{color:var(--text-secondary);font-size:12px;margin:7px 0}
+.kw-legend{gap:16px}
+.kw-legend span:before{content:"";display:inline-block;background:var(--kw-bar);width:9px;height:9px;border-radius:50%;margin-right:6px}
+.kw-legend span+span:before{background:#d69f33}
+.kw-bars{display:grid;gap:14px;padding:14px 0 6px}
+.kw-row{font-size:14px;font-variant-numeric:tabular-nums}
+.kw-row strong{margin-left:auto;font-size:16px}
+.kw-row span{width:55px;text-align:right;color:var(--text-secondary)}
+.kw-track{background:var(--surface-inset);height:11px;border-radius:9px;overflow:hidden;margin-top:6px}
+.kw-track>div{height:100%;border-radius:9px}
+.kw-radar{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,1fr);align-items:center;gap:8px;margin:18px 0}
+.kw-radar svg{width:100%;max-width:240px;margin:auto}
+.kw-radar button{width:100%;cursor:pointer;color:var(--text-secondary);border-radius:7px;padding:8px 6px;font-size:13px}
+.kw-radar button[aria-pressed=true],.kw-switch:hover{background:var(--surface-active);color:var(--accent)}
+.kw-detail{font-size:13px;background:var(--surface-inset);padding:12px;border-radius:9px;margin-bottom:10px}
+.kw-more{grid-template-columns:repeat(3,minmax(0,1fr));align-self:start}
+@media(max-width:1199px){.kw-charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){.kw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kw-stats,.kw-charts{gap:9px}.kw-more,.kw-radar{grid-template-columns:minmax(0,1fr)}.kw-spark{display:none}.kw-stats>button{padding:10px}.kw-stats>button>span.font-display{font-size:23px}.kw-stats>button>span:last-child{max-width:100%}.kw-dashboard>div:first-child{align-items:start}.kw-dashboard h2{font-size:15px!important}.kw-charts>div>div>div.flex{flex-wrap:wrap}}
+
+
+/* KAVAL maroon login v2 */
+section:has(>div>form #login-username){
+ color-scheme:light;background:linear-gradient(145deg,#fffcfa,#f5eff0);
+ border-color:#cca757;padding:24px 14px
+}
+section>div:has(>form #login-username){
+ width:100%;max-width:448px;padding:clamp(20px,3vw,38px);
+ border:1px solid #e8d9d9;border-top:4px solid #801130;border-radius:20px;
+ background:white;color:#361321;box-shadow:0 20px 64px #520c2114;
+ &>div:first-child{flex-direction:row;gap:10px;margin-bottom:24px}
+ &>div:first-child>div:last-child{align-self:center}
+ &>div:first-child>div:first-child>div:last-child{width:86px;height:86px;background:#fff;border-color:#cda44b;padding:2px}
+ & .blur-md{display:none}
+ & img{filter:none}
+ & [role=group]{border-color:#e1ced3;background:#faf6f6}
+ & [role=group] button{color:#65384a;background:transparent;padding:8px 12px}
+ & [role=group] [aria-pressed=true]{background:#74102e;color:white}
+ & h2{font-size:27px;line-height:1.35;text-align:left;color:#5b0b23}
+ &>p{text-align:left;font-size:13px;color:#65545b;border-color:#eadddf}
+ &>p:last-child{font-size:10px;color:#805a12}
+ & label{color:#42202d;font-size:13px}
+ & input{height:48px;font-size:16px;color:#27151c;background:#fffcfd;border:1px solid #d9c9cf;border-radius:10px}
+ & input::placeholder{color:#79696f}
+ & input:focus{border-color:#811332;box-shadow:0 0 0 3px #8213331c}
+ & form svg,& form button[type=button]{color:#805567}
+ & form button[type=button]:hover{background:#faecef}
+ & button[type=submit]{background:linear-gradient(110deg,#620c26,#8a1436);height:50px;color:white;border-radius:10px;box-shadow:0 6px 14px #6b0c2524}
+ & button[type=submit]:enabled::after{content:"\2192";font-size:20px;color:#ffdb8b}
+ & button[type=submit]:enabled:hover{filter:brightness(1.1);box-shadow:0 6px 16px #6b0c252c}
+ & [role=alert],& #login-password-hint{color:#8e1028;background:#fff1f2}
+ & button:focus-visible{outline:3px solid #b48025;outline-offset:2px}
+}
+section:has(+section>div>form #login-username){
+ background:#48091d;--gradient-scrim:linear-gradient(180deg,#50061938,#43031865 48%,#440618f7);
+ &>div.opacity-40{background:linear-gradient(30deg,#590821,#75092422)!important}
+ & p{color:#ffefef}
+ & .max-w-md p:first-child{color:#ffdc82}
+ & .border-t{border-color:#e9bd6055}
+ & .border-t span{color:#f6d9bd}
+}
+
+
+/* Kaval full frame v1 */
+
+section:has(>video[src*="kaval-login"]) {
+  background:linear-gradient(135deg,#69132d,#390415)!important;
+  justify-content:flex-start;
+}
+
+section>video[src*="kaval-login"] {
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:16/9;
+  object-fit:contain!important;
+  flex:none;
+  background:#15070b;
+}
+
+section>video[src*="kaval-login"]~div.absolute {
+  display:none!important;
+}
+
+section>video[src*="kaval-login"]~div.relative {
+  flex:1;
+  justify-content:center;
+  gap:clamp(12px,2vh,24px);
+  padding:clamp(18px,3vh,36px) 5%;
+  border-top:2px solid #d5aa55;
+}
+
+
+/* KAVAL CINEMATIC V2 */
+@media(min-width:1024px){
+
+  section:has(>video[src*="kaval-login"]){
+    justify-content:flex-end!important;
+    background:#390415!important;
+  }
+
+  section>video[src*="kaval-login"]{
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:88%!important;
+    object-fit:cover!important;
+    object-position:center!important;
+    mask-image:linear-gradient(
+      black 62%,
+      transparent 100%
+    );
+  }
+
+  section>video[src*="kaval-login"]~div.relative{
+    flex:none!important;
+    border-top:0!important;
+    padding:2.5vh 5% 4vh!important;
+    gap:1.5vh!important;
+    text-shadow:0 1px 6px #16030b;
+    background:linear-gradient(
+      transparent,
+      #390415 70%
+    );
+  }
+}
+
+
+
+/* KAVAL SESSION INTRO */
+
+.kaval-session-emblem {
+    width:100px !important;
+    height:100px !important;
+    object-fit:contain;
+    filter:drop-shadow(0 8px 16px rgba(92,12,35,.18));
+    animation:kavalSessionReveal 1s ease-out both;
+}
+
+@keyframes kavalSessionReveal {
+    0% {
+        opacity:0;
+        transform:scale(.78);
+    }
+    70% {
+        opacity:1;
+        transform:scale(1.04);
+    }
+    100% {
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    .kaval-session-emblem {
+        animation:none;
+    }
+}
+
+
+/* KAVAL SIDEBAR SCROLL FIX */
+
+aside nav.kaval-menu-scroll {
+    min-height:0;
+    overflow-y:auto !important;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#D4AF37 transparent;
+}
+
+aside nav.kaval-menu-scroll::-webkit-scrollbar {
+    width:6px;
+    display:block;
+}
+
+aside nav.kaval-menu-scroll::-webkit-scrollbar-track {
+    background:transparent;
+}
+
+aside nav.kaval-menu-scroll::-webkit-scrollbar-thumb {
+    background:#D4AF37;
+    border-radius:20px;
+}
+
+aside nav.kaval-menu-scroll::-webkit-scrollbar-thumb:hover {
+    background:#FFD700;
+}
+
+
+
+/* KAVAL MOBILE RESPONSIVE V3 */
+
+@media(max-width:1023px){
+
+ .kaval-wine aside{
+    max-width:90vw;
+    height:100dvh;
+ }
+
+ .kaval-wine aside nav{
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+ }
+
+ .kaval-wine aside>div:first-child button:last-child{
+    display:none;
+ }
+
+ .kaval-wine main{
+    min-width:0;
+    max-width:100%;
+ }
+
+ .kaval-wine main div:has(>table){
+    max-width:100%;
+    overflow-x:auto;
+    scrollbar-width:thin;
+    scrollbar-color:#bd9553 transparent;
+    -webkit-overflow-scrolling:touch;
+ }
+
+ .kaval-wine main div:has(>.react-flow){
+    height:clamp(270px,52dvh,500px);
+ }
+
+ .kaval-wine .react-flow__minimap-svg{
+    width:88px;
+    height:66px;
+ }
+
+ .kaval-wine:has(main table,main .react-flow,main .leaflet-container)>button.fixed.bottom-4{
+    display:none;
+ }
+
+ .kaval-wine main img{
+    max-width:100%;
+ }
+
+}
+
+@media(max-width:767px){
+
+ .kaval-wine header [role=dialog]{
+    position:fixed;
+    inset:64px 12px auto auto;
+    width:min(360px,calc(100vw - 24px));
+    max-height:calc(100dvh - 80px);
+    overflow-y:auto;
+    margin:0;
+ }
+
+ .kaval-wine header [role=menu]{
+    max-height:calc(100dvh - 80px);
+    overflow-y:auto;
+ }
+
+ section:has(+section #login-username){
+    min-height:0!important;
+    background:#510c20;
+ }
+
+ section:has(+section #login-username)>div.absolute,
+ section:has(+section #login-username) .max-w-md h1,
+ section:has(+section #login-username) .border-t span.ml-auto{
+    display:none;
+ }
+
+ section:has(+section #login-username)>div.relative{
+    padding:14px 20px;
+    gap:10px;
+ }
+
+ section:has(+section #login-username) .border-t{
+    padding-top:8px;
+ }
+
+ section:has(>div>form #login-username){
+    padding:12px;
+ }
+
+ .kaval-wine main h1{
+    font-size:22px;
+    overflow-wrap:anywhere;
+ }
+
+ .kaval-wine main h2{
+    font-size:16px;
+ }
+
+}
+
+@media(max-width:480px){
+
+ .kaval-wine header>nav{
+    display:none;
+ }
+
+ .kaval-wine header{
+    padding-inline:6px;
+    gap:2px;
+ }
+
+ .kaval-wine header>div.ml-auto{
+    justify-content:space-evenly;
+    flex:1;
+    gap:1px;
+ }
+
+}
+
+
+
+/* KAVAL MAP LAYER FIX */
+
+@media(max-width:1023px){
+
+    .kaval-wine main .leaflet-container{
+        isolation:isolate;
+        z-index:0;
+    }
+
+}
+
+
+
+/* KAVAL MOBILE VIDEO V4 */
+
+@media(max-width:767px){
+
+    section:has(>video[src*="kaval-login"]){
+        min-height:0!important;
+    }
+
+    section>video[src*="kaval-login"]{
+        position:relative!important;
+        width:100%!important;
+        height:auto!important;
+        aspect-ratio:16/9;
+        object-fit:contain!important;
+        flex:none;
+    }
+
+    section>video[src*="kaval-login"]~div.absolute{
+        display:none!important;
+    }
+
+    section>video[src*="kaval-login"]~div.relative{
+        padding:10px 16px!important;
+        gap:6px!important;
+    }
+}
+
+
+
+/* KAVAL MOBILE CINEMATIC FRAME */
+
+@media(max-width:767px){
+
+    section:has(>video[src*="kaval-login"]){
+        overflow:hidden!important;
+    }
+
+    section>video[src*="kaval-login"]{
+        position:relative!important;
+        width:100%!important;
+        height:auto!important;
+        aspect-ratio:3/2!important;
+        object-fit:cover!important;
+        object-position:15% center!important;
+        display:block!important;
+        border:none!important;
+    }
+}
+
+
+/* KAVAL FULL FRAME RESTORE */
+
+@media(max-width:767px){
+    section>video[src*="kaval-login"]{
+        width:100%!important;
+        height:auto!important;
+        aspect-ratio:16/9!important;
+        object-fit:contain!important;
+        object-position:center!important;
+    }
+}
+
+
+@media screen and (max-width:1023px){
+ html:has(.kaval-wine),body:has(.kaval-wine){overflow:clip;min-height:0;height:100dvh}
+ .kaval-wine:has(#kaval-main){position:fixed;inset:0;height:100dvh;overflow:clip}
+ .kaval-wine header:has(+ #kaval-main){flex:none;z-index:30}
+ .kaval-wine #kaval-main,.kaval-wine aside nav{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+ .kaval-wine #kaval-main{isolation:isolate}
+}
+
+/* Leaflet stacking fix */
+.leaflet-container { isolation: isolate !important; z-index: 0 !important; }
