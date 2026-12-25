@@ -15,7 +15,8 @@ def send_email(to_email: str, subject: str, text_body: str, html_body: str, logo
     if not settings.SMTP_USERNAME or not settings.SMTP_PASSWORD or not settings.SMTP_FROM_EMAIL:
         raise RuntimeError("SMTP credentials and sender email are not configured")
     message = EmailMessage()
-    message["Subject"] = subject
+    message["Subject"] = subject + " | Ref: " + __import__("uuid").uuid4().hex[:12].upper()
+    message["Message-ID"] = __import__("email.utils", fromlist=["make_msgid"]).make_msgid()  # KAVAL_UNIQUE_EMAIL_ID
     message["From"] = formataddr((settings.SMTP_FROM_NAME, settings.SMTP_FROM_EMAIL))
     message["To"] = to_email
     message.set_content(text_body)
@@ -26,8 +27,13 @@ def send_email(to_email: str, subject: str, text_body: str, html_body: str, logo
         mime, _ = mimetypes.guess_type(path.name)
         maintype, subtype = (mime or "image/png").split("/", 1)
         message.get_payload()[-1].add_related(path.read_bytes(), maintype=maintype, subtype=subtype, cid="kaval-logo", disposition="inline", filename=path.name)
-    with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, context=ssl.create_default_context(), timeout=20) as smtp:
-        smtp.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
+    with smtplib.SMTP(settings.SMTP_HOST, 587, timeout=30) as smtp:
+        smtp.ehlo()
+        smtp.starttls(context=ssl.create_default_context())
+        smtp.ehlo()
+        smtp.user = settings.SMTP_USERNAME.strip().lower()
+        smtp.password = ''.join(settings.SMTP_PASSWORD.split())
+        smtp.auth('LOGIN', smtp.auth_login, initial_response_ok=False)
         smtp.send_message(message)
 
 

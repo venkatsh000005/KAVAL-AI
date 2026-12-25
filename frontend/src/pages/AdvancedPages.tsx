@@ -133,7 +133,7 @@ export const AlertsPage: React.FC<{ notify: Notify }> = ({ notify }) => {
     let attempts = 0;
     const connect = () => {
       const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
-      socket = new WebSocket(`${protocol}://${location.hostname.endsWith('.vercel.app') ? 'engines-examination-evaluation-marsh.trycloudflare.com' : location.host}/api/advanced/ws/alerts?token=${encodeURIComponent(token)}`);
+      socket = new WebSocket(`${protocol}://${location.hostname.endsWith('.vercel.app') ? 'not-tears-qui-pickup.trycloudflare.com' : location.host}/api/advanced/ws/alerts?token=${encodeURIComponent(token)}`);
       socket.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
